@@ -104,6 +104,19 @@ function updateStatusDisplay() {
 
 let busy = false;
 
+// No background poll: state is fetched on page load, then again only when
+// the user clicks and the last fetch is older than STATE_TTL_MS. Saves relay
+// and in-world requests while the page sits idle.
+const STATE_TTL_MS = 30_000;
+let lastState = 0;
+let stateReq = null;
+
+/** Refetch state if stale; concurrent callers share one request. */
+function freshState() {
+  if (Date.now() - lastState < STATE_TTL_MS) return Promise.resolve();
+  return (stateReq ??= refreshState().finally(() => (stateReq = null)));
+}
+
 async function send(cmd, el, scope, guard) {
   if (!token) return setStatus("No session — touch the panel in-world.", "err");
   if (guard === "no-show" && state.show !== "stopped") {
@@ -118,6 +131,7 @@ async function send(cmd, el, scope, guard) {
   el?.classList.add("pending");
 
   try {
+    await freshState(); // stale state first, then the button's action
     const finalCmd = resolveCommand(cmd, scope);
     const r = await fetch(`${RELAY}/api/cmd`, {
       method: "POST",
@@ -138,7 +152,7 @@ async function send(cmd, el, scope, guard) {
     } else if (r.status === 504) {
       // Region restart is the overwhelmingly common cause: the panel's
       // HTTP-in URL died and it has not re-registered yet.
-      setStatus("Panel unreachable — region may have restarted. Retrying shortly.", "err");
+      setStatus("Panel unreachable — region may have restarted. Try again shortly.", "err");
     } else {
       setStatus(`Error: ${data.error ?? r.status}`, "err");
     }
@@ -152,6 +166,7 @@ async function send(cmd, el, scope, guard) {
 
 async function refreshState() {
   if (!token) return;
+  lastState = Date.now(); // set up front so a failing relay isn't hammered
   try {
     const r = await fetch(`${RELAY}/api/state?token=${encodeURIComponent(token)}`);
     const data = await r.json();
@@ -543,7 +558,7 @@ if (!token) {
 } else {
   render();
   refreshState();
-  // Cheap poll. Each tick is one relay call and one in-world request;
-  // 10s stays far inside the 25-per-20-seconds object throttle.
-  setInterval(refreshState, 10_000);
+  // Any click on the page (tabs included) refreshes stale state; capture
+  // phase so it starts before a button's own handler, which then shares it.
+  document.addEventListener("click", freshState, true);
 }
