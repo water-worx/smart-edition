@@ -10,8 +10,15 @@ import { SECTIONS } from "./commands.js";
 import { ctx } from "./state.js";
 import { getPinnedSections, isSectionPinned, toggleSectionPin, reorderPinnedSections } from "./pins.js";
 
-// Change this if you deploy the relay somewhere else.
-const RELAY = "https://waterworx-relay-75wh2jv80gw6.app-wx.deno.net";
+// Relay chosen by the link's "r" fragment key, from this fixed list only, so
+// a crafted link can't send a session to another server. Bridges with
+// per-Panel secrets add r=1 (main relay); older bridges send no r and keep
+// the pinned revision they registered with.
+const RELAYS = {
+  "": "https://waterworx-relay-75wh2jv80gw6.app-wx.deno.net",
+  "1": "https://waterworx-relay.app-wx.deno.net",
+};
+const RELAY = RELAYS[new URLSearchParams(location.hash.slice(1)).get("r") ?? ""] ?? RELAYS[""];
 
 const $ = (sel) => document.querySelector(sel);
 
