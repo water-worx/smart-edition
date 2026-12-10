@@ -41,6 +41,11 @@
  *               "POWER::<id>::TOGGLE" regardless of which button
  *   "light"   — Panel uses fl(): global sends the command as-is;
  *               fountain-specific wraps as "LIGHT::<id>::<cmd>"
+ *   "envelope" — commands with no fountain-ID slot (🧩 AUTO / RANDOM /
+ *               STATIC::N): a fountain-specific session wraps them as
+ *               "@<10-digit id><cmd>", which CONSOLE unwraps once. Never
+ *               use "fountain" for these: it would send "🧩 STATIC::<id>::N",
+ *               which CONSOLE reads as pattern number <id> and ignores.
  *   "global"  — no per-fountain variant exists at all (Water sliders,
  *               Hide, Pipe Style all use communicate() directly in
  *               the Panel, even from inside a fountain's own menu);
@@ -103,8 +108,8 @@ export const SECTIONS = [
     title: "Patterns",
     note: "Tap a pattern to switch the water to it.",
     controls: [
-      { type: "button", group: "Mode", label: "🧩 Auto", cmd: "🧩 AUTO" },
-      { type: "button", group: "Mode", label: "🎲 Random", cmd: "🧩 RANDOM" },
+      { type: "button", group: "Mode", label: "🧩 Auto", cmd: "🧩 AUTO", scope: "envelope" },
+      { type: "button", group: "Mode", label: "🎲 Random", cmd: "🧩 RANDOM", scope: "envelope" },
       {
         type: "grid",
         group: "Pick a pattern", label: "Pattern",
@@ -112,6 +117,7 @@ export const SECTIONS = [
         // Public P01..P26 maps to internal 0..25.
         caption: (i) => `P${String(i + 1).padStart(2, "0")}`,
         cmd: (i) => `🧩 STATIC::${i}`,
+        scope: "envelope",
       },
     ],
   },

@@ -58,6 +58,9 @@ function resolveCommand(cmd, scope = "fountain") {
   if (fid === -1 || scope === "global") return cmd;
 
   if (scope === "power") return `POWER::${fid}::TOGGLE`;
+  // Commands with no ID slot (patterns): CONSOLE unwraps "@<10-digit id>" once
+  // at the top of listen(), so the handlers see the plain command.
+  if (scope === "envelope") return `@${String(fid).padStart(10, "0")}${cmd}`;
   if (scope === "light") return `LIGHT::${fid}::${cmd}`;
 
   // "fountain" (default): insert the ID right after the first "::",
