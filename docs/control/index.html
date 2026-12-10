@@ -6,68 +6,68 @@
   <meta name="robots" content="noindex, nofollow">
   <!-- Session tokens live in the URL fragment; keep them out of Referer. -->
   <meta name="referrer" content="no-referrer">
-  <title>WaterWorx — S.M.A.R.T Web Control</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#0a1120">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>S.M.A.R.T Control — Water Worx</title>
+  <link rel="icon" href="logo-128.png">
+  <link rel="apple-touch-icon" href="logo-128.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <header class="sticky-nav">
-    <div class="brand">
-      <img src="waterworx-logo.png" alt="Water Worx" class="logo">
-      <div>
-        <h1>S.M.A.R.T Control <small></small></h1>
-        <div class="meta">
-          <span id="conn" class="dot off"></span>
-          <span id="region">connecting…</span>
-        </div>
-      </div>
+  <header class="appbar">
+    <img src="logo-128.png" alt="Water Worx" class="logo" width="44" height="44">
+    <div class="appbar-title">
+      <h1>S.M.A.R.T <span class="gold">Control</span> <small></small></h1>
+      <div id="fountains" class="fountains">—</div>
     </div>
-    <div id="fountains" class="fountains">—</div>
+    <div class="conn" title="Connection to your Panel">
+      <span id="conn" class="dot off"></span>
+      <span id="region">connecting…</span>
+    </div>
   </header>
 
-  <div id="status-bar" class="status-bar" hidden>
-    <div class="status-item">
-      <span class="label">Status:</span>
-      <span id="fountain-status" class="badge">—</span>
+  <section id="status-bar" class="status-bar" hidden aria-label="Fountain controls">
+    <button id="power-btn" class="power-btn" type="button" aria-label="Fountain power">
+      <span class="power-ico" aria-hidden="true"></span><span id="power-label">Power</span>
+    </button>
+    <div class="status-item target-item">
+      <label class="label" for="target">Control</label>
+      <select id="target" class="target" aria-label="Which fountain to control"><option value="-1">All fountains</option></select>
     </div>
     <div class="status-item">
-      <span class="label">Mode:</span>
+      <span class="label">Mode</span>
       <span id="fountain-mode" class="badge">—</span>
+      <span id="fountain-pattern" class="stat-sub"></span>
     </div>
-    <div class="status-item">
-      <span class="label">Pattern:</span>
-      <span id="fountain-pattern" class="badge">—</span>
-    </div>
-  </div>
+  </section>
 
   <div id="gate" hidden>
-    <div class="card">
+    <div class="gate-card">
+      <img src="logo-128.png" alt="" width="88" height="88">
       <h2>No active session</h2>
       <p>
         Touch your S.M.A.R.T Panel in Second Life and accept the prompt to
-        open this page. That generates a session link tied to your panel.
+        open this page. That creates a private link for your Panel.
       </p>
-      <p class="note">
-        Session links expire after 12 hours. Touch the panel again for a new one.
-      </p>
+      <p class="note">Links expire after 12 hours. Touch the Panel again for a new one.</p>
     </div>
   </div>
 
-  <nav id="tabs" class="tabs"></nav>
+  <nav id="tabs" class="tabs" aria-label="Sections"></nav>
 
   <main id="panel"></main>
 
+  <p id="status" role="status" aria-live="polite"></p>
+
   <footer>
-    <p id="status"></p>
     <p class="note">
-      Commands are sent one-way to your in-world panel. If the region
-      restarts, the panel re-registers automatically — wait a few seconds
-      and try again.
+      Commands go straight to your in-world Panel. If the region restarts,
+      wait a few seconds and try again.
     </p>
-    <div class="footer-brand">💧 WaterWorx — S.M.A.R.T Fountain System</div>
+    <div class="footer-brand">Water Worx · S.M.A.R.T Fountains</div>
   </footer>
 
   <script type="module" src="app.js"></script>

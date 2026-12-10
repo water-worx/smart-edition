@@ -21,6 +21,9 @@
  *
  * `cmd` is either a string or a function returning a string.
  *
+ * `group` (optional) names the collapsible card a control is listed under;
+ * consecutive controls with the same group share one card. Display only.
+ *
  * Fountain scoping — `scope` (per control, default "fountain")
  * ---------------------------------------------------------------
  * Not every in-world command has a per-fountain variant. This mirrors
@@ -61,12 +64,12 @@ export const SECTIONS = [
   {
     id: "power",
     title: "Power",
+    top: true, // shown as the On/Off switch in the status strip, not a tab
     controls: [
       // Multi-fountain sync requires explicit ON/OFF, never a toggle —
       // but a single fountain only has a toggle. See "power" scope above.
-      { type: "button", label: "Fountain ON", cmd: "⛲ ON ⛲", tone: "on", scope: "power" },
-      { type: "button", label: "Fountain OFF", cmd: "⛲ OFF ⛲", tone: "off", scope: "power" },
-      { type: "button", label: "Reset", cmd: "🔥 RESET", tone: "warn", scope: "global" },
+      { type: "button", label: "On", cmd: "⛲ ON ⛲", tone: "on", scope: "power" },
+      { type: "button", label: "Off", cmd: "⛲ OFF ⛲", tone: "off", scope: "power" },
     ],
   },
 
@@ -75,36 +78,36 @@ export const SECTIONS = [
     title: "Shows",
     note: "Turn the fountain on before starting a show.",
     controls: [
-      { type: "button", label: "🎆 Grand Opening", cmd: "DANCE::SHOW::grand" },
-      { type: "button", label: "💕 Romantic", cmd: "DANCE::SHOW::romantic" },
+      { type: "button", group: "Shows", label: "🎆 Grand Opening", cmd: "DANCE::SHOW::grand" },
+      { type: "button", group: "Shows", label: "💕 Romantic", cmd: "DANCE::SHOW::romantic" },
       // "energetic" is the Panel's alias for Moonlight Sonata; SHOW
       // HELPER's parse_show_name() accepts both.
-      { type: "button", label: "🌙 Moonlight", cmd: "DANCE::SHOW::energetic" },
-      { type: "button", label: "💖 Love", cmd: "DANCE::SHOW::love" },
-      { type: "button", label: "🧛 Vampire", cmd: "DANCE::SHOW::vampire" },
-      { type: "button", label: "🔄 Toggle Loop", cmd: "DANCE::LOOP" },
-      { type: "button", label: "⏹ Stop Show", cmd: "DANCE::SHOW::stop", tone: "off" },
+      { type: "button", group: "Shows", label: "🌙 Moonlight", cmd: "DANCE::SHOW::energetic" },
+      { type: "button", group: "Shows", label: "💖 Love", cmd: "DANCE::SHOW::love" },
+      { type: "button", group: "Shows", label: "🧛 Vampire", cmd: "DANCE::SHOW::vampire" },
+      { type: "button", group: "Playback", label: "🔄 Toggle Loop", cmd: "DANCE::LOOP" },
+      { type: "button", group: "Playback", label: "⏹ Stop Show", cmd: "DANCE::SHOW::stop", tone: "off" },
       {
         type: "slider",
-        label: "Music volume",
+        group: "Music", label: "Music volume",
         min: 0, max: 1, step: 0.1, value: 0.5,
         format: (v) => `${Math.round(v * 100)}%`,
         cmd: (v) => `DANCE::MUSIC_VOLUME::${v}`,
       },
-      { type: "button", label: "🔇 Music Stop", cmd: "DANCE::MUSIC::STOP" },
+      { type: "button", group: "Music", label: "🔇 Music Stop", cmd: "DANCE::MUSIC::STOP" },
     ],
   },
 
   {
     id: "patterns",
     title: "Patterns",
-    note: "P01–P26 are the public pattern codes; ENGINE uses 0–25 internally.",
+    note: "Tap a pattern to switch the water to it.",
     controls: [
-      { type: "button", label: "🧩 Auto", cmd: "🧩 AUTO" },
-      { type: "button", label: "🎲 Random", cmd: "🧩 RANDOM" },
+      { type: "button", group: "Mode", label: "🧩 Auto", cmd: "🧩 AUTO" },
+      { type: "button", group: "Mode", label: "🎲 Random", cmd: "🧩 RANDOM" },
       {
         type: "grid",
-        label: "Pattern",
+        group: "Pick a pattern", label: "Pattern",
         count: 26,
         // Public P01..P26 maps to internal 0..25.
         caption: (i) => `P${String(i + 1).padStart(2, "0")}`,
@@ -117,14 +120,14 @@ export const SECTIONS = [
     id: "motion",
     title: "Motion",
     controls: [
-      { type: "button", label: "Animate ON", cmd: "ANIMATE::ON", tone: "on" },
-      { type: "button", label: "Animate OFF", cmd: "ANIMATE::OFF", tone: "off" },
-      { type: "button", label: "Neutral", cmd: "ANIMATE::NEUTRAL" },
-      { type: "button", label: "Hybrid ON", cmd: "ANIMATE::HYBRID::ON" },
-      { type: "button", label: "Hybrid OFF", cmd: "ANIMATE::HYBRID::OFF" },
+      { type: "button", group: "Animate", label: "Animate ON", cmd: "ANIMATE::ON", tone: "on" },
+      { type: "button", group: "Animate", label: "Animate OFF", cmd: "ANIMATE::OFF", tone: "off" },
+      { type: "button", group: "Animate", label: "Neutral", cmd: "ANIMATE::NEUTRAL" },
+      { type: "button", group: "Animate", label: "Hybrid ON", cmd: "ANIMATE::HYBRID::ON" },
+      { type: "button", group: "Animate", label: "Hybrid OFF", cmd: "ANIMATE::HYBRID::OFF" },
       {
         type: "slider",
-        label: "Animate speed",
+        group: "Tuning", label: "Animate speed",
         min: 0.25, max: 4, step: 0.25, value: 1,
         format: (v) => `${v}×`,
         cmd: (v) => `ANIMATE::SPEED::${v}`,
@@ -134,14 +137,14 @@ export const SECTIONS = [
       // actually scales patterns 21-46.
       {
         type: "slider",
-        label: "Tilt intensity",
+        group: "Tuning", label: "Tilt intensity",
         min: 0.1, max: 3, step: 0.1, value: 1,
         format: (v) => `${v}×`,
         cmd: (v) => `ANIMATE::TILT_MULT::${v}`,
       },
       {
         type: "slider",
-        label: "Cycle time",
+        group: "Tuning", label: "Cycle time",
         min: 0.5, max: 10, step: 0.5, value: 2,
         format: (v) => `${v}s`,
         cmd: (v) => `SPEED::${v}`,
@@ -153,12 +156,12 @@ export const SECTIONS = [
     id: "lights",
     title: "Lights",
     controls: [
-      { type: "button", label: "🔴🟢🔵 RGB", cmd: "RGB", scope: "light" },
-      { type: "button", label: "🌈 Rainbow", cmd: "RAINBOW", scope: "light" },
-      { type: "button", label: "🎨 Multi", cmd: "MULTI", scope: "light" },
+      { type: "button", group: "Effects", label: "🔴🟢🔵 RGB", cmd: "RGB", scope: "light" },
+      { type: "button", group: "Effects", label: "🌈 Rainbow", cmd: "RAINBOW", scope: "light" },
+      { type: "button", group: "Effects", label: "🎨 Multi", cmd: "MULTI", scope: "light" },
       {
         type: "grid",
-        label: "Theme",
+        group: "Themes", label: "Theme",
         count: 10,
         caption: (i) => ["Neon", "Xmas", "Cute", "Love", "Snow", "Sky", "Sunset", "Gold", "Forest", "Blood"][i],
         cmd: (i) => ["NEON", "XMAS", "CUTE", "LOVE", "SNOW", "SKY", "SUNSET", "GOLD", "FOREST", "BLOOD"][i],
@@ -170,7 +173,7 @@ export const SECTIONS = [
       // MASTER HELPER.lsl for the source of truth on these 8x6 colors.
       {
         type: "palette",
-        label: "Palette",
+        group: "Colours", label: "Palette",
         scope: "light",
         categories: [
           { name: "🔴 Reds", colors: ["🟥 RED", "🟥 CRIMSON", "🟥 DK-RED", "🟥 INDIANRED", "🟥 ORANGERED", "🟥 CORAL"] },
@@ -189,35 +192,35 @@ export const SECTIONS = [
   {
     id: "shapes",
     title: "Shapes",
-    note: "From Global, shapes apply to every fountain in the region. Open Web UI from a specific fountain's menu to target just that one.",
+    note: "Shapes apply to the fountain chosen under Control at the top (All fountains changes every one).",
     controls: [
       {
         type: "grid",
-        label: "Shape",
+        group: "Pick a shape", label: "Shape",
         count: 13,
         caption: (i) => ["Line", "Circle", "Arc", "Wave", "S-Curve", "V-Form", "Fan", "Oval", "Diamond", "Horseshoe", "Teardrop", "Eye", "Heart"][i],
         cmd: (i) => `SHAPE::${["LINE", "CIRCLE", "ARC", "WAVE", "SPLINE", "V-SHAPE", "FAN", "OVAL", "DIAMOND", "HORSESHOE", "TEARDROP", "LENS", "HEART"][i]}::2.0`,
       },
-      { type: "button", label: "➕ Bigger", cmd: "SHAPE::SCALE::+" },
-      { type: "button", label: "➖ Smaller", cmd: "SHAPE::SCALE::-" },
-      { type: "button", label: "⬆ Raise", cmd: "SHAPE::OFFSET::+" },
-      { type: "button", label: "⬇ Lower", cmd: "SHAPE::OFFSET::-" },
-      { type: "button", label: "↩ Restore", cmd: "SHAPE::RESTORE", tone: "warn" },
-      { type: "button", label: "🔗 Dynamic ON", cmd: "SHAPE::DYNAMIC::ON" },
-      { type: "button", label: "🔗 Dynamic OFF", cmd: "SHAPE::DYNAMIC::OFF" },
-      { type: "button", label: "➕ Add pipe", cmd: "SHAPE::PIPES::ADD" },
-      { type: "button", label: "➖ Remove pipe", cmd: "SHAPE::PIPES::REMOVE" },
+      { type: "button", group: "Size & position", label: "➕ Bigger", cmd: "SHAPE::SCALE::+" },
+      { type: "button", group: "Size & position", label: "➖ Smaller", cmd: "SHAPE::SCALE::-" },
+      { type: "button", group: "Size & position", label: "⬆ Raise", cmd: "SHAPE::OFFSET::+" },
+      { type: "button", group: "Size & position", label: "⬇ Lower", cmd: "SHAPE::OFFSET::-" },
+      { type: "button", group: "Size & position", label: "↩ Restore", cmd: "SHAPE::RESTORE", tone: "warn" },
+      { type: "button", group: "Pipes", label: "🔗 Dynamic ON", cmd: "SHAPE::DYNAMIC::ON" },
+      { type: "button", group: "Pipes", label: "🔗 Dynamic OFF", cmd: "SHAPE::DYNAMIC::OFF" },
+      { type: "button", group: "Pipes", label: "➕ Add pipe", cmd: "SHAPE::PIPES::ADD" },
+      { type: "button", group: "Pipes", label: "➖ Remove pipe", cmd: "SHAPE::PIPES::REMOVE" },
     ],
   },
 
   {
     id: "settings",
     title: "Settings",
-    note: "These apply to every fountain in the region — the Panel itself has no per-fountain variant for them. Pipe Style can't change while a show is running (from this session) — stop it first.",
+    note: "These always change every fountain, whatever is selected under Control. Stop any running show before changing Pipe Style.",
     controls: [
       {
         type: "slider",
-        label: "Height",
+        group: "Water", label: "Height",
         min: 1, max: 10, step: 1, value: 5,
         format: (v) => `${v}`,
         cmd: (v) => `📊 ${v}`,
@@ -225,24 +228,25 @@ export const SECTIONS = [
       },
       {
         type: "slider",
-        label: "Spray thickness",
+        group: "Water", label: "Spray thickness",
         min: 1, max: 9, step: 1, value: 3,
         format: (v) => `${v}`,
         cmd: (v) => `💧 SPRAY::${v}`,
         scope: "global",
       },
-      { type: "button", label: "🌟 Glow", cmd: "🌟 GLOW", scope: "global" },
-      { type: "button", label: "🌀 Wind", cmd: "🌀 WIND", scope: "global" },
-      { type: "button", label: "🔔 Sound", cmd: "🔔 SOUND", scope: "global" },
+      { type: "button", group: "Effects", label: "🌟 Glow", cmd: "🌟 GLOW", scope: "global" },
+      { type: "button", group: "Effects", label: "🌀 Wind", cmd: "🌀 WIND", scope: "global" },
+      { type: "button", group: "Effects", label: "🔔 Sound", cmd: "🔔 SOUND", scope: "global" },
       // Pipe Style is the one command CONSOLE.lsl actually refuses while
       // a DANCE show is running ("⚠ Stop show first"). Nothing else in
       // Shapes/Settings is gated — see `guard` docs above.
-      { type: "button", label: "📏 Tall pipes", cmd: "PIPE_STYLE::TALL", scope: "global", guard: "no-show" },
-      { type: "button", label: "⚫ Round pipes", cmd: "PIPE_STYLE::ROUND", scope: "global", guard: "no-show" },
-      { type: "button", label: "🔲 Square pipes", cmd: "PIPE_STYLE::CUBE", scope: "global", guard: "no-show" },
-      { type: "button", label: "👻 Hide pipes", cmd: "👻 HIDE::PIPES", scope: "global" },
-      { type: "button", label: "👻 Hide base", cmd: "👻 HIDE::BASE", scope: "global" },
-      { type: "button", label: "👻 Hide/show all", cmd: "👻 HIDE::ALL", scope: "global" },
+      { type: "button", group: "Pipe style", label: "📏 Tall pipes", cmd: "PIPE_STYLE::TALL", scope: "global", guard: "no-show" },
+      { type: "button", group: "Pipe style", label: "⚫ Round pipes", cmd: "PIPE_STYLE::ROUND", scope: "global", guard: "no-show" },
+      { type: "button", group: "Pipe style", label: "🔲 Square pipes", cmd: "PIPE_STYLE::CUBE", scope: "global", guard: "no-show" },
+      { type: "button", group: "Visibility", label: "👻 Hide pipes", cmd: "👻 HIDE::PIPES", scope: "global" },
+      { type: "button", group: "Visibility", label: "👻 Hide base", cmd: "👻 HIDE::BASE", scope: "global" },
+      { type: "button", group: "Visibility", label: "👻 Hide/show all", cmd: "👻 HIDE::ALL", scope: "global" },
+      { type: "button", group: "Maintenance", label: "Reset fountains", cmd: "🔥 RESET", tone: "warn", scope: "global" },
     ],
   },
 ];
